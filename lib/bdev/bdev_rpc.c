@@ -35,10 +35,11 @@ dummy_bdev_event_cb(enum spdk_bdev_event_type type, struct spdk_bdev *bdev, void
 	X(bdev_io_cache_size)      \
 	X(bdev_auto_examine)       \
 	X(iobuf_small_cache_size)  \
-	X(iobuf_large_cache_size)
+	X(iobuf_large_cache_size)  \
+	X(bdev_io_stack_size)
 
 /* Bump and audit BDEV_SET_OPTIONS_FIELDS when this size changes. */
-SPDK_STATIC_ASSERT(sizeof(struct spdk_bdev_opts) == 32,
+SPDK_STATIC_ASSERT(sizeof(struct spdk_bdev_opts) == 36,
 		   "opts grew -- update BDEV_SET_OPTIONS_FIELDS");
 
 static void

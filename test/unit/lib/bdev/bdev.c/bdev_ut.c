@@ -4905,7 +4905,7 @@ bdev_channel_count_submitted_io(struct spdk_bdev_channel *ch)
 		return -1;
 	}
 
-	TAILQ_FOREACH(bdev_io, &ch->io_submitted, internal.ch_link) {
+	TAILQ_FOREACH(bdev_io, &ch->io_submitted, stack_ptr->ch_link) {
 		n++;
 	}
 
@@ -5653,7 +5653,7 @@ lock_lba_range_with_zone_append(void)
 	 */
 	rc = spdk_bdev_zone_append(desc, io_ch, buf, 128, 1, io_done, &ctx2);
 	CU_ASSERT(rc == 0);
-	CU_ASSERT(TAILQ_NEXT(bdev_io, internal.ch_link) == NULL);
+	CU_ASSERT(TAILQ_NEXT(bdev_io, stack_ptr->ch_link) == NULL);
 
 	stub_complete_io(1);
 	poll_threads();

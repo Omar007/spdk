@@ -1317,6 +1317,9 @@ methods:
       - name: bdev_io_cache_size
         type: uint32
         description: Maximum number of spdk_bdev_io structures cached per thread
+      - name: bdev_io_stack_size
+        type: uint32
+        description: Extra per-bdev space in each spdk_bdev_io
       - name: bdev_auto_examine
         type: boolean
         description: If set to false, the bdev layer will not examine every disks automatically

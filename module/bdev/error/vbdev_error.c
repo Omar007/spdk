@@ -338,7 +338,7 @@ vbdev_error_complete_corruption_write_request(struct spdk_bdev_io *bdev_io, bool
 		void *cb_arg)
 {
 	struct spdk_bdev_io *orig_bdev_io = (struct spdk_bdev_io *)cb_arg;
-	struct error_io *error_io = (struct error_io *)orig_bdev_io->driver_ctx;
+	struct error_io *error_io = (struct error_io *)orig_bdev_io->stack_ptr->driver_ctx;
 	struct error_channel *ch = spdk_io_channel_get_ctx(spdk_bdev_io_get_io_channel(orig_bdev_io));
 
 	assert(ch->io_inflight > 0);
