@@ -2843,6 +2843,9 @@ methods:
       - name: uuid
         type: uuid
         description: UUID of new bdev
+      - name: use_stack
+        type: boolean
+        description: Use bdev_io stack for improved performance
   - name: bdev_passthru_delete
     description: Delete passthru bdev.
     result:

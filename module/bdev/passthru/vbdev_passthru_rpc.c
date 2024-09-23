@@ -31,7 +31,7 @@ rpc_bdev_passthru_create(struct spdk_jsonrpc_request *request,
 		goto cleanup;
 	}
 
-	rc = bdev_passthru_create_disk(req.base_bdev_name, req.name, &req.uuid);
+	rc = bdev_passthru_create_disk(req.base_bdev_name, req.name, &req.uuid, req.use_stack);
 	if (rc != 0) {
 		spdk_jsonrpc_send_error_response(request, rc, spdk_strerror(-rc));
 		goto cleanup;
