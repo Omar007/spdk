@@ -463,6 +463,14 @@ objects:
         type: array
         class: scsi_luns
         description: array of objects describing @ref rpc_vhost_get_controllers_scsi_luns
+  - name: bdev_fallocate_xattr
+    fields:
+      - name: name
+        type: string
+        description: The name of the extended attribute
+      - name: value
+        type: string
+        description: The value of the extended attribute
 return_objects:
   - name: framework_monitor_context_switch_result
     fields:
@@ -722,6 +730,10 @@ arrays:
     max_count: 64
   - name: raid_base_bdevs
     item_type: string
+    max_count: 255
+  - name: bdev_fallocate_xattrs
+    item_type: object
+    class: bdev_fallocate_xattr
     max_count: 255
 bitmasks:
   - name: dhchap_digests
@@ -5592,3 +5604,67 @@ methods:
         type: string
         required: true
         description: Name of the AIO fsdev to delete
+  - name: bdev_fallocate_create
+    description: Allocate a file and create a uring bdev
+    result:
+      type: string
+      description: Name of the newly created bdev
+    params:
+      - name: name
+        type: string
+        required: true
+        description: Name of the bdev
+      - name: uuid
+        type: uuid
+        description: UUID of the bdev
+      - name: filename
+        type: string
+        required: true
+        description: Target path for the file to allocate
+      - name: size
+        type: uint64
+        required: true
+        description: Size of the file to allocate (in bytes)
+      - name: xattrs
+        type: array
+        class: bdev_fallocate_xattrs
+        description: Extended attributes to set on the allocated file
+  - name: bdev_fallocate_delete
+    description: Delete an allocated file and uring bdev registration
+    result:
+      type: boolean
+      description: true on success
+    params:
+      - name: name
+        type: string
+        required: true
+        description: Name of the bdev
+  - name: bdev_fallocate_resize
+    description: Grow an allocated file bdev
+    result:
+      type: boolean
+      description: true on success
+    params:
+      - name: name
+        type: string
+        required: true
+        description: Name of the bdev
+      - name: size
+        type: uint64
+        required: true
+        description: The new size of the file (in bytes)
+  - name: bdev_fallocate_set_xattrs
+    description: Set extended attributes on an existing allocated file bdev
+    result:
+      type: boolean
+      description: true on success
+    params:
+      - name: name
+        type: string
+        required: true
+        description: Name of the bdev
+      - name: xattrs
+        type: array
+        class: bdev_fallocate_xattrs
+        required: true
+        description: Extended attributes to set on the allocated file

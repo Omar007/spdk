@@ -8605,6 +8605,118 @@ Example response:
 }
 ~~~
 
+### bdev_fallocate_create {#rpc_bdev_fallocate_create}
+
+{{ bdev_fallocate_create_description }}
+
+#### Parameters
+
+{{ bdev_fallocate_create_params }}
+
+#### Response
+
+{{ bdev_fallocate_create_response }}
+
+#### Example
+
+Example request:
+
+{{ example_request("bdev_fallocate_create", "fallocate0", "/tmp/fallocate.img", "4096") }}
+
+Example response:
+
+~~~json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "fallocate0"
+}
+~~~
+
+### bdev_fallocate_delete {#rpc_bdev_fallocate_delete}
+
+{{ bdev_fallocate_delete_description }}
+
+#### Parameters
+
+{{ bdev_fallocate_delete_params }}
+
+#### Response
+
+{{ bdev_fallocate_delete_response }}
+
+#### Example
+
+Example request:
+
+{{ example_request("bdev_fallocate_delete", "fallocate0") }}
+
+Example response:
+
+~~~json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": true
+}
+~~~
+
+### bdev_fallocate_resize {#rpc_bdev_fallocate_resize}
+
+{{ bdev_fallocate_resize_description }}
+
+#### Parameters
+
+{{ bdev_fallocate_resize_params }}
+
+#### Response
+
+{{ bdev_fallocate_resize_response }}
+
+#### Example
+
+Example request:
+
+{{ example_request("bdev_fallocate_resize", "fallocate0", "8192") }}
+
+Example response:
+
+~~~json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": true
+}
+~~~
+
+### bdev_fallocate_set_xattrs {#rpc_bdev_fallocate_set_xattrs}
+
+{{ bdev_fallocate_set_xattrs_description }}
+
+#### Parameters
+
+{{ bdev_fallocate_set_xattrs_params }}
+
+#### Response
+
+{{ bdev_fallocate_set_xattrs_response }}
+
+#### Example
+
+Example request:
+
+{{ example_request("bdev_fallocate_set_xattrs", "fallocate0", "name1=value1 name2=value2") }}
+
+Example response:
+
+~~~json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": true
+}
+~~~
+
 ## OPAL {#jsonrpc_components_opal}
 
 ### bdev_nvme_opal_init {#rpc_bdev_nvme_opal_init}

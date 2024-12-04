@@ -968,3 +968,60 @@ def add_parser(subparsers):
     p.add_argument('name', help='DAOS bdev name')
     p.add_argument('new_size', help='new bdev size for resize operation. The unit is MiB', type=int)
     p.set_defaults(func=bdev_daos_resize)
+
+    # fallocate
+    def bdev_fallocate_create(args):
+        xattrs = []
+        for xattr in args.xattrs:
+            if not xattr:
+                continue
+            name, value = u.split("=")
+            xattrs.append({"name": name, "value": value})
+        print_json(args.client.bdev_fallocate_create(
+                                             name=args.name,
+                                             uuid=args.uuid,
+                                             filename=args.filename,
+                                             size=args.size))
+    p = subparsers.add_parser('bdev_fallocate_create',
+                              help='Allocate a file and create a uring bdev')
+    p.add_argument('name', help="Name of the bdev")
+    p.add_argument('-u', '--uuid', help="UUID of the bdev")
+    p.add_argument('filename', help="Target path for the file to allocate")
+    p.add_argument('size', help='Size of the file to allocate (in bytes)', type=int)
+    p.add_argument('-x', '--xattrs', type=partial(str.split, sep=' '), default=[],
+                   help='Whitespace separated extended attributes to set on the allocated file (name1=value1 name2=value2)')
+    p.set_defaults(func=bdev_fallocate_create)
+
+    def bdev_fallocate_delete(args):
+        args.client.bdev_fallocate_delete(name=args.name)
+    p = subparsers.add_parser('bdev_fallocate_delete',
+                              help='Delete an allocated file and uring bdev registration')
+    p.add_argument('name', help='Name of the bdev')
+    p.set_defaults(func=bdev_fallocate_delete)
+
+    def bdev_fallocate_resize(args):
+        print_json(args.client.bdev_fallocate_resize(
+                                             name=args.name,
+                                             size=args.new_size))
+    p = subparsers.add_parser('bdev_fallocate_resize',
+                              help='Grow an allocated file bdev')
+    p.add_argument('name', help='Name of the bdev')
+    p.add_argument('size', help='The new size of the file (in bytes)', type=int)
+    p.set_defaults(func=bdev_fallocate_resize)
+
+    def bdev_fallocate_set_xattrs(args):
+        xattrs = []
+        for xattr in args.xattrs:
+            if not xattr:
+                continue
+            name, value = u.split("=")
+            xattrs.append({"name": name, "value": value})
+        print_json(args.client.bdev_fallocate_set_xattrs(
+                                             name=args.name,
+                                             xattrs=xattrs))
+    p = subparsers.add_parser('bdev_fallocate_set_xattrs',
+                              help='Set extended attributes on an existing allocated file bdev')
+    p.add_argument('name', help='Name of the bdev')
+    p.add_argument('xattrs', type=partial(str.split, sep=' '), default=[],
+                   help='Whitespace separated extended attributes to set on the allocated file (name1=value1 name2=value2)')
+    p.set_defaults(func=bdev_fallocate_set_xattrs)
