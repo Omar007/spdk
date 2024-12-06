@@ -8,7 +8,6 @@ BLOCKDEV_MODULES_LIST = bdev_kvmalloc bdev_malloc bdev_null bdev_nvme bdev_passt
 BLOCKDEV_MODULES_LIST += bdev_raid bdev_error bdev_gpt bdev_split bdev_delay
 BLOCKDEV_MODULES_LIST += bdev_zone_block
 BLOCKDEV_MODULES_LIST += blob_bdev blob lvol nvme
-BLOCKDEV_MODULES_LIST += bdev_fallocate
 
 # Some bdev modules don't have pollers, so they can directly run in interrupt mode
 INTR_BLOCKDEV_MODULES_LIST = bdev_malloc bdev_passthru bdev_error bdev_gpt bdev_split bdev_raid
@@ -71,6 +70,7 @@ endif
 
 ifeq ($(CONFIG_URING),y)
 BLOCKDEV_MODULES_LIST += bdev_uring
+BLOCKDEV_MODULES_LIST += bdev_fallocate
 endif
 
 ifeq ($(CONFIG_RBD),y)
