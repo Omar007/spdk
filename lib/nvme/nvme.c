@@ -1377,6 +1377,45 @@ cmp_int(int a, int b)
 	return a - b;
 }
 
+static int
+cmp_net_connectable(const int adrfam, const char *addr1, const char *addr2)
+{
+	int inet;
+	char *all_bind_addr;
+	int cmp;
+
+	switch (adrfam) {
+	case SPDK_NVMF_ADRFAM_IPV4:
+		inet = AF_INET;
+		all_bind_addr = "0.0.0.0";
+		break;
+	case SPDK_NVMF_ADRFAM_IPV6:
+		inet = AF_INET6;
+		all_bind_addr = "::";
+		break;
+	default:
+		return strcasecmp(addr1, addr2);
+	}
+
+	if (spdk_net_compare_address(inet, addr1, addr2, &cmp) != 0) {
+		return -1;
+	} else if (cmp) {
+		return cmp;
+	}
+
+	if (spdk_net_compare_address(inet, addr1, all_bind_addr, &cmp) != 0) {
+		return -1;
+	} else if (cmp) {
+		return cmp;
+	}
+
+	if (spdk_net_compare_address(inet, addr2, all_bind_addr, &cmp) != 0) {
+		return -1;
+	} else if (cmp) {
+		return cmp;
+	}
+}
+
 int
 spdk_nvme_transport_id_compare(const struct spdk_nvme_transport_id *trid1,
 			       const struct spdk_nvme_transport_id *trid2)
@@ -1413,32 +1452,17 @@ spdk_nvme_transport_id_compare(const struct spdk_nvme_transport_id *trid1,
 		return cmp;
 	}
 
-	switch (trid1->adrfam) {
-	case SPDK_NVMF_ADRFAM_IPV4:
-		if (spdk_net_compare_address(AF_INET, trid1->traddr, trid2->traddr, &cmp) != 0) {
-			return -1;
-		}
-		break;
-	case SPDK_NVMF_ADRFAM_IPV6:
-		if (spdk_net_compare_address(AF_INET6, trid1->traddr, trid2->traddr, &cmp) != 0) {
-			return -1;
-		}
-		break;
-	default:
-		cmp = strcasecmp(trid1->traddr, trid2->traddr);
-		break;
-	}
-
-	if (cmp) {
-		return cmp;
-	}
-
 	cmp = strcasecmp(trid1->trsvcid, trid2->trsvcid);
 	if (cmp) {
 		return cmp;
 	}
 
 	cmp = strcmp(trid1->subnqn, trid2->subnqn);
+	if (cmp) {
+		return cmp;
+	}
+
+	cmp = cmp_net_connectable(trid1->adrfam, trid1->traddr, trid2->traddr);
 	if (cmp) {
 		return cmp;
 	}
