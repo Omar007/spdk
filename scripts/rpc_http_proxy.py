@@ -12,11 +12,11 @@ import os
 import socket
 import ssl
 import sys
-try:
-    from BaseHTTPServer import HTTPServer, BaseHTTPRequestHandler
-except ImportError:
-    from http.server import HTTPServer
-    from http.server import BaseHTTPRequestHandler
+
+from http.server import BaseHTTPRequestHandler
+from http.server import HTTPServer
+from http.server import HTTPSServer
+from http.server import test as run_http_server
 
 sys.path.append(os.path.dirname(__file__) + '/../python')
 
@@ -125,25 +125,37 @@ class ServerHandler(BaseHTTPRequestHandler):
 
 
 def main():
+    import contextlib
+
     global rpc_sock
 
     args = parser.parse_args()
     rpc_sock = args.sock
 
     # encoding user name and password
-    key = base64.b64encode((args.user+':'+args.password).encode(encoding='ascii')).decode('ascii')
+    ServerHandler.key = base64.b64encode((args.user+':'+args.password).encode(encoding='ascii')).decode('ascii')
 
-    try:
-        ServerHandler.key = key
-        httpd = HTTPServer((args.host, args.port), ServerHandler)
-        if args.cert is not None:
-            httpd.socket = ssl.wrap_socket(httpd.socket, certfile=args.cert, server_side=True)
-        print('Started RPC http proxy server')
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        print('Shutting down server')
-        httpd.socket.close()
+    # ensure dual-stack is not disabled; ref #38907
+    class DualStackServerMixin:
+        def server_bind(self):
+            # suppress exception when protocol is IPv4
+            with contextlib.suppress(Exception):
+                self.socket.setsockopt(
+                    socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+            return super().server_bind()
 
+    class HTTPDualStackServer(DualStackServerMixin, HTTPServer):
+        pass
+    class HTTPSDualStackServer(DualStackServerMixin, HTTPSServer):
+        pass
+
+    run_http_server(
+        HandlerClass=ServerHandler,
+        ServerClass=(HTTPSDualStackServer if args.cert else HTTPDualStackServer),
+        port=args.port,
+        bind=args.host,
+        tls_cert=args.cert,
+    )
 
 if __name__ == '__main__':
     main()
